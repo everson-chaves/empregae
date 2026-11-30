@@ -78,6 +78,14 @@ select pg_temp.como('anon');
 
 select pg_temp.esperar((select count(*) from public.worker_profiles where ativo) >= 20,
   'anon enxerga os anúncios ativos (busca pública)');
+-- Leituras que o perfil público faz sem login. Faltavam aqui e por isso o
+-- erro de grant do projeto hospedado (migration 20261130150000) passou batido.
+select pg_temp.esperar((select count(*) from public.categories) >= 50,
+  'anon lê as categorias (perfil público e filtro da busca)');
+select pg_temp.esperar((select count(*) from public.worker_categories) > 0,
+  'anon lê as categorias de cada profissional');
+select pg_temp.esperar((select count(*) from public.profiles where nome is not null) > 0,
+  'anon lê nome e foto dos perfis (colunas públicas)');
 select pg_temp.recusado('select telefone from public.profiles limit 1',
   'anon não lê telefone de ninguém');
 select pg_temp.recusado('select location from public.worker_profiles limit 1',
