@@ -1807,3 +1807,229 @@ textarea:focus {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* ===========================================================================
+   E10 — Acabamento visual (achados do teste em produção, 30/11/2026)
+   ---------------------------------------------------------------------------
+   Camada final de ajuste: corrige o que o teste no celular mostrou sem
+   reescrever as regras antigas. Fica no fim do arquivo de propósito.
+   =========================================================================== */
+
+/* Botão sem classe de estilo (sem classe, ou só com .full, que é de
+   layout) = ação principal. Antes caía no cinza padrão do
+   navegador ("Buscar", "Enviar proposta", "Avisar"). :where() mantém a
+   especificidade zero, então qualquer classe (.ghost-button, .danger-button…)
+   continua mandando. */
+:where(button:not([class]), button.full) {
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--green);
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 8px 18px rgba(31, 143, 98, 0.22);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+:where(button:not([class]), button.full):hover:not(:disabled) {
+  background: #1a7a54;
+}
+
+:where(button:not([class]), button.full):active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 4px 10px rgba(31, 143, 98, 0.2);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Botões secundários com o mesmo arredondado do resto do app. */
+.ghost-button,
+.danger-button,
+.secondary-button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-weight: 800;
+}
+
+.secondary-button {
+  border: 0;
+}
+
+/* Grid de uma coluna com texto em nowrap (lista de conversas) estourava a
+   largura do celular: filho de grid precisa poder encolher. */
+.app-layout > *,
+.conversas-lista li,
+.conversa-item {
+  min-width: 0;
+}
+
+.conversa-item {
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.conversa-item:hover {
+  border-color: var(--green);
+  box-shadow: 0 10px 24px rgba(31, 143, 98, 0.12);
+}
+
+@media (max-width: 640px) {
+  .app-layout {
+    padding: 16px;
+  }
+
+  .profile-detail {
+    padding: 20px;
+  }
+}
+
+/* Chat: `.sidebar p` (cinza) vencia a cor branca do balão verde, deixando a
+   mensagem própria quase ilegível. */
+.chat-balao-eu,
+.chat-balao-eu p,
+.chat-balao-eu .chat-balao-hora {
+  color: #fff;
+}
+
+.chat-balao-outro p {
+  color: var(--ink);
+}
+
+/* Busca: o endereço escolhido era branco (pensado para o hero escuro antigo)
+   e sumia no cartão claro. */
+.location-preview {
+  border-color: var(--line);
+  background: var(--mint);
+  color: var(--green-dark);
+  font-weight: 700;
+  backdrop-filter: none;
+}
+
+.location-preview a {
+  color: var(--green);
+}
+
+/* Lista vazia não deixa mais uma "pílula" branca sobrando na tela. */
+.simple-list:empty {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Painel admin
+   --------------------------------------------------------------------------- */
+.admin-pagina {
+  width: min(100%, 980px);
+  margin: 0 auto;
+  padding: clamp(16px, 4vw, 40px);
+  gap: 20px;
+}
+
+.admin-cabecalho h1 {
+  margin: 4px 0 0;
+  font-size: clamp(26px, 6vw, 36px);
+  line-height: 1.1;
+}
+
+.admin-abas {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  scrollbar-width: none;
+}
+
+.admin-abas::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-aba {
+  flex: 0 0 auto;
+  padding: 10px 14px;
+  border-radius: 11px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.admin-aba:hover {
+  background: var(--mint);
+  color: var(--green-dark);
+}
+
+.admin-aba-ativa,
+.admin-aba-ativa:hover {
+  background: var(--green-dark);
+  color: #fff;
+}
+
+.admin-pagina section {
+  display: grid;
+  gap: 14px;
+}
+
+.admin-pagina .simple-section-title {
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.admin-pagina .simple-section-title h2 {
+  font-size: clamp(20px, 5vw, 24px);
+}
+
+.admin-pagina .simple-section-title span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.admin-pagina .simple-list {
+  margin-top: 0;
+}
+
+.admin-pagina .contratacao-card {
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(55, 45, 31, 0.05);
+}
+
+.admin-pagina .contratacao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Métricas: blocos de número grande. */
+.admin-pagina .metrics-band {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.admin-pagina .metrics-band > div {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.admin-pagina .metrics-band strong {
+  color: var(--green-dark);
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.admin-pagina .metrics-band span {
+  color: var(--muted);
+  font-size: 13px;
+}

@@ -49,6 +49,10 @@ export default function Admin() {
 
   return (
     <div className="admin-pagina">
+      <header className="admin-cabecalho">
+        <p className="eyebrow">Equipe Empregaê</p>
+        <h1>Painel do piloto</h1>
+      </header>
       <AbasAdmin />
       <Routes>
         <Route index element={<Navigate to="metricas" replace />} />
@@ -73,12 +77,13 @@ const ABAS_ADMIN = [
 function AbasAdmin() {
   const local = useLocation()
   return (
-    <nav className="contratacoes-filtros">
+    <nav className="admin-abas" aria-label="Seções do painel">
       {ABAS_ADMIN.map((aba) => (
         <Link
           key={aba.caminho}
           to={aba.caminho}
-          className={local.pathname === aba.caminho ? 'secondary-button button-like' : 'ghost-button button-like'}
+          className={local.pathname === aba.caminho ? 'admin-aba admin-aba-ativa' : 'admin-aba'}
+          aria-current={local.pathname === aba.caminho ? 'page' : undefined}
         >
           {aba.rotulo}
         </Link>
