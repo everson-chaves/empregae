@@ -16,7 +16,9 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "db:types": "supabase gen types typescript --local > src/lib/database.types.ts",
-    "lint": "oxlint --deny-warnings"
+    "lint": "oxlint --deny-warnings",
+    "release:varredura": "node scripts/varredura-dado-fixo.mjs",
+    "release:carga": "node scripts/carga-leve.mjs"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",

@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import { desembrulhar, exigirLinha } from './erros'
 import type { Enums } from './supabase'
+import { VERSAO_TERMOS } from './legal'
 
 // T01.6 — Onboarding: escolha de tipo de perfil e consentimento LGPD.
 //
@@ -23,14 +24,15 @@ export async function buscarStatusOnboarding(
 
 /**
  * Grava a escolha de tipo (cliente/profissional/ambos) e marca o
- * consentimento LGPD com o instante atual — é isso que tira a pessoa do
+ * consentimento LGPD com o instante atual e a versão dos termos aceita
+ * (T10.1) — é isso que tira a pessoa do
  * estado "onboarding pendente" (useOnboardingPendente, abaixo).
  */
 export async function concluirOnboarding(id: string, tipo: TipoPerfil): Promise<void> {
   exigirLinha(
     await supabase
       .from('profiles')
-      .update({ tipo, consentimento_lgpd_em: new Date().toISOString() })
+      .update({ tipo, consentimento_lgpd_em: new Date().toISOString(), termos_versao: VERSAO_TERMOS })
       .eq('id', id)
       .select(),
   )

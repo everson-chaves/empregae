@@ -339,3 +339,79 @@ export function formatarPercentual(valor: number | null): string {
 export function formatarNumeroOuTraco(valor: number | null): string {
   return valor === null ? '—' : valor.toFixed(1)
 }
+
+// ---------------------------------------------------------------------------
+// E10 / T10.1 — Pedidos de exclusão de conta (LGPD)
+// ---------------------------------------------------------------------------
+
+export type SolicitacaoExclusaoAdmin = {
+  id: string
+  profileId: string | null
+  nome: string | null
+  motivo: string | null
+  status: 'pendente' | 'executada' | 'cancelada'
+  createdAt: string
+  atendidaEm: string | null
+}
+
+export async function listarSolicitacoesExclusao(): Promise<SolicitacaoExclusaoAdmin[]> {
+  const { data, error } = await supabase.rpc('admin_solicitacoes_exclusao')
+  if (error) {
+    console.error('[supabase-rpc]', error)
+    throw new ErroDeAplicacao(traduzirErro(error))
+  }
+  return (data ?? []).map((linha) => ({
+    id: linha.id,
+    profileId: linha.profile_id,
+    nome: linha.nome,
+    motivo: linha.motivo,
+    status: linha.status as SolicitacaoExclusaoAdmin['status'],
+    createdAt: linha.created_at,
+    atendidaEm: linha.atendida_em,
+  }))
+}
+
+/** Irreversível: apaga a conta e tudo que cascateia dela (ver a migration
+ *  20261130120000). A função recusa a própria conta do admin e contas com
+ *  pagamento registrado. */
+export async function executarExclusao(solicitacaoId: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_executar_exclusao', { p_solicitacao_id: solicitacaoId })
+  if (error) {
+    console.error('[supabase-rpc]', error)
+    // As recusas da função são mensagens escritas para o admin — mostrar como vieram.
+    throw new ErroDeAplicacao(error.code === 'P0001' ? error.message : traduzirErro(error))
+  }
+}
+
+// ---------------------------------------------------------------------------
+// E10 / T10.3 — Log de erros
+// ---------------------------------------------------------------------------
+
+export type ErroRegistrado = {
+  id: number
+  origem: string
+  mensagem: string
+  rota: string | null
+  detalhe: string | null
+  versaoApp: string | null
+  userAgent: string | null
+  createdAt: string
+}
+
+export async function listarErrosRecentes(limite = 100): Promise<ErroRegistrado[]> {
+  const { data, error } = await supabase.rpc('admin_erros_recentes', { p_limite: limite })
+  if (error) {
+    console.error('[supabase-rpc]', error)
+    throw new ErroDeAplicacao(traduzirErro(error))
+  }
+  return (data ?? []).map((linha) => ({
+    id: linha.id,
+    origem: linha.origem,
+    mensagem: linha.mensagem,
+    rota: linha.rota,
+    detalhe: linha.detalhe,
+    versaoApp: linha.versao_app,
+    userAgent: linha.user_agent,
+    createdAt: linha.created_at,
+  }))
+}

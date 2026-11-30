@@ -19,6 +19,9 @@ import DesinscreverEmail from './pages/DesinscreverEmail'
 import Admin from './pages/Admin'
 import NaoEncontrada from './pages/NaoEncontrada'
 import Diagnostico from './pages/Diagnostico'
+import Termos from './pages/Termos'
+import Privacidade from './pages/Privacidade'
+import MeusDados from './pages/MeusDados'
 
 // As rotas espelham os módulos do spec, um arquivo por área. A divisão foi
 // desenhada para que as quatro trilhas não disputem os mesmos arquivos:
@@ -119,6 +122,20 @@ export default function App() {
           element={
             <RotaProtegida>
               <Admin />
+            </RotaProtegida>
+          }
+        />
+
+        {/* E10 — T10.1. Termos e privacidade são públicos: precisam ser
+            lidos ANTES do cadastro. "Meus dados" exige sessão (o pedido de
+            exclusão é da própria conta). */}
+        <Route path="termos" element={<Termos />} />
+        <Route path="privacidade" element={<Privacidade />} />
+        <Route
+          path="meus-dados"
+          element={
+            <RotaProtegida>
+              <MeusDados />
             </RotaProtegida>
           }
         />

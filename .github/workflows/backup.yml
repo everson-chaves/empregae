@@ -1,0 +1,82 @@
+name: Backup do banco
+
+# T10.2 — Backup diário do banco de produção.
+#
+# O Supabase Free não tem backup diário; o Pro tem (7 dias, restauração pelo
+# painel). Este workflow existe para os dois casos: enquanto o Pro não é
+# contratado ele é o ÚNICO backup, e depois ele é a cópia fora do Supabase
+# (se a conta ou o projeto tiverem problema, o dado não some junto).
+#
+# O dump vai CIFRADO (GPG, AES-256, senha em secret) porque o repositório é
+# público: artefato de workflow de repo público pode ser baixado por
+# qualquer pessoa logada no GitHub. Sem a senha, o arquivo é inútil.
+#
+# Configuração (Settings → Secrets and variables → Actions → Secrets):
+#   SUPABASE_DB_URL     — connection string do pooler em modo sessão
+#                         (Project Settings → Database → Connection string),
+#                         com a senha do banco
+#   BACKUP_PASSPHRASE   — senha longa, guardada também no cofre do grupo
+#
+# Restaurar: ver docs/producao.md ("Restaurar um backup").
+
+on:
+  schedule:
+    - cron: '41 5 * * *' # 02:41 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    name: Dump cifrado
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Conferir configuração
+        id: cfg
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::warning::Backup não configurado (SUPABASE_DB_URL ou BACKUP_PASSPHRASE ausente). Ver docs/producao.md."
+            echo "pronto=nao" >> "$GITHUB_OUTPUT"
+          else
+            echo "pronto=sim" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Instalar cliente do Postgres 17
+        if: steps.cfg.outputs.pronto == 'sim'
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+
+      - name: Dump (public, auth e storage) e cifrar
+        if: steps.cfg.outputs.pronto == 'sim'
+        run: |
+          set -euo pipefail
+          arquivo="empregae-$(date -u +%Y%m%d-%H%M).dump"
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" \
+            --format=custom --no-owner --no-privileges \
+            --schema=public --schema=auth --schema=storage \
+            --file="$arquivo"
+          gpg --batch --yes --symmetric --cipher-algo AES256 \
+            --passphrase "$BACKUP_PASSPHRASE" --output "$arquivo.gpg" "$arquivo"
+          rm -f "$arquivo"
+          ls -lh "$arquivo.gpg"
+          echo "ARQUIVO=$arquivo.gpg" >> "$GITHUB_ENV"
+
+      - name: Guardar por 14 dias
+        if: steps.cfg.outputs.pronto == 'sim'
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-banco-${{ github.run_id }}
+          path: ${{ env.ARQUIVO }}
+          retention-days: 14
+          if-no-files-found: error

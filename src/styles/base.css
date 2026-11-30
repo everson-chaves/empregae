@@ -1705,3 +1705,105 @@ textarea:focus {
   display: grid;
   gap: 24px;
 }
+
+/* ===========================================================================
+   E10 — Go-live do piloto
+   =========================================================================== */
+
+/* T10.1 — rodapé com termos, privacidade e canal de exclusão */
+.rodape-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  padding: 24px 16px 32px;
+  border-top: 1px solid var(--line);
+  margin-top: 32px;
+  font-size: 13px;
+}
+
+.rodape-legal a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.rodape-legal a:hover {
+  color: var(--green-dark);
+  text-decoration: underline;
+}
+
+.pagina-legal {
+  position: static;
+  max-width: 720px;
+  line-height: 1.6;
+}
+
+.pagina-legal h3 {
+  margin-top: 22px;
+}
+
+.pagina-legal a,
+.onboarding-consentimento a,
+.meus-dados-contato a,
+.signup-form .auth-subtitulo a {
+  color: var(--green);
+  text-decoration: underline;
+}
+
+/* T10.1 — aviso de autonomia / risco de vínculo */
+.aviso-autonomia {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border-left: 4px solid var(--yellow);
+  background: #fdf6e6;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.aviso-autonomia p {
+  margin: 0;
+}
+
+.meus-dados-titulo {
+  margin: 8px 0 0;
+  font-size: 18px;
+}
+
+.meus-dados-form {
+  display: grid;
+  gap: 12px;
+}
+
+.meus-dados-form textarea {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.meus-dados-contato {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* T10.3 — painel de erros e pedidos de exclusão no admin */
+.status-tag-neutro {
+  background: var(--line);
+  color: var(--muted);
+}
+
+.erro-mensagem {
+  overflow-wrap: anywhere;
+}
+
+.erro-detalhe {
+  max-height: 260px;
+  overflow: auto;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--paper);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
