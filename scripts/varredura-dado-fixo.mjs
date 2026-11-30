@@ -28,6 +28,10 @@ const REGRAS = [
   { nome: 'token JWT', re: /\beyJ[\w-]{10,}\.[\w-]{10,}/ },
   { nome: 'chave de provedor', re: /\b(re_[A-Za-z0-9]{16,}|sk_(live|test)_\w+|pk\.eyJ\w+)/ },
   { nome: 'senha do seed', re: /empregae123/ },
+  // Não é dado fixo, mas é a mesma família de "passa no local, quebra na
+  // produção": select() vazio pede todas as colunas, inclusive as de leitura
+  // revogada (telefone, location, documento_url), e o Postgres recusa (42501).
+  { nome: 'select() sem colunas', re: /\.select\(\s*\)/ },
 ]
 
 function arquivos(pasta) {

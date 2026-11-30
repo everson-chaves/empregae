@@ -147,7 +147,7 @@ export async function decidirVerificacao(params: {
         revisado_em: new Date().toISOString(),
       })
       .eq('id', verificationId)
-      .select(),
+      .select('id'),
     'Você não tem permissão para decidir esta verificação, ou ela não existe mais.',
   )
 }
@@ -192,7 +192,7 @@ export async function listarDenunciasDeProfissionais(): Promise<DenunciaDeProfis
 
 export async function marcarDenunciaComoResolvida(reportId: string): Promise<void> {
   exigirLinha(
-    await supabase.from('worker_reports').update({ resolvida: true }).eq('id', reportId).select(),
+    await supabase.from('worker_reports').update({ resolvida: true }).eq('id', reportId).select('id'),
     'Você não tem permissão para resolver esta denúncia, ou ela não existe mais.',
   )
 }
@@ -203,7 +203,7 @@ export async function marcarDenunciaComoResolvida(reportId: string): Promise<voi
  *  mesma função com `ativo = true`. */
 export async function definirAtivoDoAnuncio(workerProfileId: string, ativo: boolean): Promise<void> {
   exigirLinha(
-    await supabase.from('worker_profiles').update({ ativo }).eq('id', workerProfileId).select(),
+    await supabase.from('worker_profiles').update({ ativo }).eq('id', workerProfileId).select('id'),
     'Você não tem permissão para alterar este anúncio, ou ele não existe mais.',
   )
 }
@@ -251,7 +251,7 @@ export async function listarAvaliacoesDenunciadas(): Promise<AvaliacaoDenunciada
  *  (T06.5), que só marcou a entrada nesta fila. */
 export async function definirVisibilidadeDaAvaliacao(reviewId: string, oculta: boolean): Promise<void> {
   exigirLinha(
-    await supabase.from('reviews').update({ oculta }).eq('id', reviewId).select(),
+    await supabase.from('reviews').update({ oculta }).eq('id', reviewId).select('id'),
     'Você não tem permissão para moderar esta avaliação, ou ela não existe mais.',
   )
 }

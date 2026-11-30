@@ -34,7 +34,7 @@ export async function concluirOnboarding(id: string, tipo: TipoPerfil): Promise<
       .from('profiles')
       .update({ tipo, consentimento_lgpd_em: new Date().toISOString(), termos_versao: VERSAO_TERMOS })
       .eq('id', id)
-      .select(),
+      .select('id'),
   )
 }
 
