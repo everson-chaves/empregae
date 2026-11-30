@@ -10,17 +10,22 @@ import {
   decidirVerificacao,
   definirAtivoDoAnuncio,
   definirVisibilidadeDaAvaliacao,
+  executarExclusao,
   formatarNumeroOuTraco,
   formatarPercentual,
   listarAvaliacoesDenunciadas,
   listarDenunciasDeProfissionais,
+  listarErrosRecentes,
   listarFilaDeVerificacao,
+  listarSolicitacoesExclusao,
   marcarDenunciaComoResolvida,
   RUBRICA_STATUS_VERIFICACAO_ADMIN,
   useEhAdmin,
   type AvaliacaoDenunciada,
   type DenunciaDeProfissional,
+  type ErroRegistrado,
   type MetricasPiloto,
+  type SolicitacaoExclusaoAdmin,
   type StatusVerificacaoAdmin,
   type VerificacaoNaFila,
 } from '../lib/admin'
@@ -50,6 +55,8 @@ export default function Admin() {
         <Route path="verificacao" element={<FilaDeVerificacao />} />
         <Route path="moderacao" element={<Moderacao />} />
         <Route path="metricas" element={<Metricas />} />
+        <Route path="exclusoes" element={<Exclusoes />} />
+        <Route path="erros" element={<ErrosRecentes />} />
       </Routes>
     </div>
   )
@@ -59,6 +66,8 @@ const ABAS_ADMIN = [
   { caminho: '/admin/metricas', rotulo: 'Métricas' },
   { caminho: '/admin/verificacao', rotulo: 'Fila de verificação' },
   { caminho: '/admin/moderacao', rotulo: 'Moderação' },
+  { caminho: '/admin/exclusoes', rotulo: 'Exclusões (LGPD)' },
+  { caminho: '/admin/erros', rotulo: 'Erros' },
 ]
 
 function AbasAdmin() {
@@ -475,6 +484,194 @@ function Metricas() {
           <strong>{formatarHoras(metricas.tempoMedianoRespostaHoras)}</strong>
           <span>Tempo mediano de 1ª resposta</span>
         </div>
+      </div>
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// E10 / T10.1 — Pedidos de exclusão de conta
+// ---------------------------------------------------------------------------
+
+const RUBRICA_EXCLUSAO: Record<SolicitacaoExclusaoAdmin['status'], { texto: string; classe: string }> = {
+  pendente: { texto: 'Pendente', classe: 'status-tag-pendente' },
+  executada: { texto: 'Executada', classe: 'status-tag-positivo' },
+  cancelada: { texto: 'Cancelada pela pessoa', classe: 'status-tag-neutro' },
+}
+
+function Exclusoes() {
+  const [lista, setLista] = useState<SolicitacaoExclusaoAdmin[]>([])
+  const [estado, setEstado] = useState<EstadoCarregamento>('carregando')
+  const [emConfirmacao, setEmConfirmacao] = useState<string | null>(null)
+  const [erroAcao, setErroAcao] = useState<string | null>(null)
+  // "Agora" congelado no carregamento: Date.now() direto no render é impuro.
+  const [carregadoEm, setCarregadoEm] = useState(0)
+
+  useEffect(() => {
+    let ativo = true
+    listarSolicitacoesExclusao()
+      .then((itens) => {
+        if (!ativo) return
+        setLista(itens)
+        setCarregadoEm(Date.now())
+        setEstado('pronto')
+      })
+      .catch((erro) => {
+        if (!ativo) return
+        console.error('[admin]', erro)
+        setEstado('erro')
+      })
+    return () => {
+      ativo = false
+    }
+  }, [])
+
+  async function aoExecutar(id: string) {
+    setErroAcao(null)
+    try {
+      await executarExclusao(id)
+      const agora = new Date().toISOString()
+      setLista((atual) =>
+        atual.map((s) => (s.id === id ? { ...s, status: 'executada', atendidaEm: agora, nome: null, profileId: null } : s)),
+      )
+    } catch (erro) {
+      setErroAcao(erro instanceof ErroDeAplicacao ? erro.message : 'Não foi possível executar a exclusão.')
+    } finally {
+      setEmConfirmacao(null)
+    }
+  }
+
+  if (estado === 'carregando') return <p>Carregando pedidos de exclusão…</p>
+  if (estado === 'erro') return <p className="form-alerta">Não foi possível carregar os pedidos.</p>
+
+  const pendentes = lista.filter((s) => s.status === 'pendente').length
+
+  return (
+    <section>
+      <div className="simple-section-title">
+        <h2>Pedidos de exclusão de conta</h2>
+        <span>{pendentes} pendente(s) — prazo de atendimento: 15 dias</span>
+      </div>
+
+      {erroAcao && <p className="form-alerta">{erroAcao}</p>}
+      {lista.length === 0 && <p className="empty-state">Nenhum pedido de exclusão.</p>}
+
+      <div className="simple-list">
+        {lista.map((s) => {
+          const rubrica = RUBRICA_EXCLUSAO[s.status]
+          const dias = Math.floor((carregadoEm - new Date(s.createdAt).getTime()) / 86_400_000)
+          return (
+            <div key={s.id} className="contratacao-card">
+              <div className="contratacao-card-topo">
+                <strong>{s.nome ?? 'Conta já excluída'}</strong>
+                <span className={`status-tag ${rubrica.classe}`}>{rubrica.texto}</span>
+              </div>
+              {s.motivo && <span>Motivo: {s.motivo}</span>}
+              <span>
+                Pedido em {new Date(s.createdAt).toLocaleDateString('pt-BR')}
+                {s.status === 'pendente' && ` (há ${dias} dia${dias === 1 ? '' : 's'})`}
+                {s.atendidaEm && ` · atendido em ${new Date(s.atendidaEm).toLocaleDateString('pt-BR')}`}
+              </span>
+              {s.status === 'pendente' && (
+                <div className="contratacao-acoes">
+                  {emConfirmacao === s.id ? (
+                    <>
+                      <span>Apaga a conta, conversas, contratações e avaliações ligadas. Não tem volta.</span>
+                      <button type="button" className="danger-button" onClick={() => aoExecutar(s.id)}>
+                        Confirmar exclusão definitiva
+                      </button>
+                      <button type="button" className="ghost-button" onClick={() => setEmConfirmacao(null)}>
+                        Voltar
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" className="danger-button" onClick={() => setEmConfirmacao(s.id)}>
+                      Executar exclusão
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// E10 / T10.3 — Log de erros
+// ---------------------------------------------------------------------------
+
+function ErrosRecentes() {
+  const [lista, setLista] = useState<ErroRegistrado[]>([])
+  const [estado, setEstado] = useState<EstadoCarregamento>('carregando')
+  const [aberto, setAberto] = useState<number | null>(null)
+  const [carregadoEm, setCarregadoEm] = useState(0)
+
+  useEffect(() => {
+    let ativo = true
+    listarErrosRecentes(200)
+      .then((itens) => {
+        if (!ativo) return
+        setLista(itens)
+        setCarregadoEm(Date.now())
+        setEstado('pronto')
+      })
+      .catch((erro) => {
+        if (!ativo) return
+        console.error('[admin]', erro)
+        setEstado('erro')
+      })
+    return () => {
+      ativo = false
+    }
+  }, [])
+
+  if (estado === 'carregando') return <p>Carregando log de erros…</p>
+  if (estado === 'erro') return <p className="form-alerta">Não foi possível carregar o log de erros.</p>
+
+  const ultimaHora = lista.filter((e) => carregadoEm - new Date(e.createdAt).getTime() < 3_600_000).length
+
+  return (
+    <section>
+      <div className="simple-section-title">
+        <h2>Erros do app</h2>
+        <span>
+          {ultimaHora} na última hora · últimos {lista.length} registros (guardados por 90 dias)
+        </span>
+      </div>
+
+      {lista.length === 0 && <p className="empty-state">Nenhum erro registrado. 🎉</p>}
+
+      <div className="simple-list">
+        {lista.map((e) => (
+          <div key={e.id} className="contratacao-card">
+            <div className="contratacao-card-topo">
+              <strong className="erro-mensagem">{e.mensagem}</strong>
+              <span className="status-tag status-tag-pendente">{e.origem}</span>
+            </div>
+            <span>
+              {new Date(e.createdAt).toLocaleString('pt-BR')} · {e.rota ?? 'sem rota'} · versão {e.versaoApp ?? '?'}
+            </span>
+            {(e.detalhe || e.userAgent) && (
+              <button
+                type="button"
+                className="ghost-button"
+                onClick={() => setAberto((atual) => (atual === e.id ? null : e.id))}
+              >
+                {aberto === e.id ? 'Esconder detalhes' : 'Ver detalhes'}
+              </button>
+            )}
+            {aberto === e.id && (
+              <pre className="erro-detalhe">
+                {e.userAgent}
+                {'\n\n'}
+                {e.detalhe}
+              </pre>
+            )}
+          </div>
+        ))}
       </div>
     </section>
   )

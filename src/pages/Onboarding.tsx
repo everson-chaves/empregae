@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import AvisoAutonomia from '../components/AvisoAutonomia'
 import { useSessao } from '../lib/auth'
 import { concluirOnboarding, type TipoPerfil } from '../lib/perfil'
 import { ErroDeAplicacao } from '../lib/erros'
@@ -33,7 +34,7 @@ export default function Onboarding() {
     setErroConsentimento(null)
 
     if (!consentimento) {
-      setErroConsentimento('Para continuar, você precisa concordar com o uso dos seus dados.')
+      setErroConsentimento('Para continuar, você precisa aceitar os termos e a política de privacidade.')
       return
     }
 
@@ -80,6 +81,13 @@ export default function Onboarding() {
           ))}
         </div>
 
+        {/* T10.1 — quem vai anunciar lê o aviso de autonomia ANTES de aceitar. */}
+        {tipo !== 'cliente' && (
+          <div className="full">
+            <AvisoAutonomia compacto />
+          </div>
+        )}
+
         <label className="full onboarding-consentimento">
           <input
             type="checkbox"
@@ -91,8 +99,10 @@ export default function Onboarding() {
             aria-invalid={Boolean(erroConsentimento)}
           />
           <span>
-            Autorizo o Empregaê a usar meus dados de cadastro (nome, contato e localização
-            aproximada) para o funcionamento do app, conforme a LGPD.
+            Tenho 18 anos ou mais, li e aceito os <Link to="/termos" target="_blank">Termos de uso</Link> e
+            autorizo o Empregaê a usar meus dados de cadastro (nome, contato e localização aproximada) para o
+            funcionamento do app, conforme a{' '}
+            <Link to="/privacidade" target="_blank">Política de privacidade</Link> e a LGPD.
           </span>
         </label>
         {erroConsentimento && <p className="campo-erro full">{erroConsentimento}</p>}

@@ -74,6 +74,11 @@ O produto é aberto nacionalmente desde o primeiro dia; a **operação começa c
 | [`docs/checklist-faculdade.md`](docs/checklist-faculdade.md) | Checklist de entrega do TCC |
 | [`docs/demo.md`](docs/demo.md) | Roteiro de demonstração |
 | [`docs/superpowers/specs/`](docs/superpowers/specs/) | Especificação técnica e de negócio da v1 |
+| [`docs/conformidade-lgpd.md`](docs/conformidade-lgpd.md) | E10 — termos, privacidade, consentimento e canal de exclusão |
+| [`docs/producao.md`](docs/producao.md) | E10 — ambiente de produção, backup, log de erros e monitor |
+| [`docs/checklist-release.md`](docs/checklist-release.md) | E10 — checklist de release do piloto |
+| [`docs/trabalho-de-campo.md`](docs/trabalho-de-campo.md) | E10 — praça, entrevistas, recrutamento e cadastro assistido |
+| [`docs/plano-b-demo.md`](docs/plano-b-demo.md) | E10 — plano B da demonstração para a banca |
 
 ## ODS relacionados
 

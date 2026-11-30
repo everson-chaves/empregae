@@ -1,4 +1,5 @@
 import type { PostgrestError } from '@supabase/supabase-js'
+import { registrarErro } from './observabilidade'
 
 // Tratamento de erro padronizado.
 //
@@ -73,6 +74,8 @@ function nomeDaConstraint(erro: PostgrestError): string | undefined {
   return undefined
 }
 
+const MENSAGEM_GENERICA = 'Algo deu errado. Tente novamente em instantes.'
+
 /** Traduz um erro do Supabase para uma mensagem que faz sentido ao usuário. */
 export function traduzirErro(erro: unknown): string {
   if (erro instanceof ErroDeAplicacao) return erro.message
@@ -91,7 +94,7 @@ export function traduzirErro(erro: unknown): string {
     return 'Não conseguimos conectar. Verifique sua internet e tente de novo.'
   }
 
-  return 'Algo deu errado. Tente novamente em instantes.'
+  return MENSAGEM_GENERICA
 }
 
 type Resposta<T> = { data: T | null; error: PostgrestError | null }
@@ -105,6 +108,12 @@ export function desembrulhar<T>(resposta: Resposta<T>): T {
   if (resposta.error) {
     // O técnico fica no console para o dev; o usuário recebe o traduzido.
     console.error('[supabase]', resposta.error)
+    // T10.3 — erro que não tem tradução específica é, por definição, um erro
+    // que ninguém previu: vai para o log central. Os traduzidos (permissão,
+    // duplicado, constraint conhecida) são fluxo normal e não poluem o log.
+    if (traduzirErro(resposta.error) === MENSAGEM_GENERICA) {
+      registrarErro('supabase', resposta.error)
+    }
     throw new ErroDeAplicacao(traduzirErro(resposta.error), resposta.error)
   }
   if (resposta.data === null) {

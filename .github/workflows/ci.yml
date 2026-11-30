@@ -28,6 +28,10 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # T10.4 — nenhum dado de teste, segredo ou URL local esquecido em src/.
+      - name: Varredura de dado fixo
+        run: npm run release:varredura
+
       - name: Verificação de tipos
         run: npm run typecheck
 
@@ -104,6 +108,16 @@ jobs:
             exit 1
           fi
           echo "todas as tabelas de public tem RLS ligada"
+
+      # T10.4 — auditoria de RLS ponta a ponta: assume o papel de anon,
+      # cliente, profissional, intruso e admin do seed e prova o que cada um
+      # vê e não vê, incluindo o canal de exclusão (T10.1). Roda em
+      # transação com ROLLBACK — não altera o banco.
+      - name: Auditoria de RLS ponta a ponta
+        run: |
+          set -euo pipefail
+          docker exec -i supabase_db_empregae psql -U postgres -v ON_ERROR_STOP=1 -q \
+            < supabase/tests/rls_ponta_a_ponta.sql
 
       # Os tipos do TypeScript descrevem o schema. Se alguém criar migration e
       # esquecer de rodar `npm run db:types`, o tipo passa a mentir — e o

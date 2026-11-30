@@ -1,5 +1,6 @@
-import { Link, useNavigate, Outlet } from 'react-router-dom'
+import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom'
 import { sair, useSessao } from '../lib/auth'
+import LimiteDeErro from './LimiteDeErro'
 
 // Casca comum a todas as páginas. Usa as classes do CSS legado (`topbar`,
 // `brand`, `nav-actions`), que foi preservado integralmente — o visual do
@@ -11,6 +12,7 @@ import { sair, useSessao } from '../lib/auth'
 export default function Layout() {
   const { sessao, carregando } = useSessao()
   const navegar = useNavigate()
+  const local = useLocation()
 
   async function aoSair() {
     await sair()
@@ -50,8 +52,20 @@ export default function Layout() {
       </header>
 
       <main>
-        <Outlet />
+        {/* T10.3 — a chave pela rota faz o erro de uma página não "grudar":
+            navegar para outra tela já remonta o limite limpo. */}
+        <LimiteDeErro key={local.pathname}>
+          <Outlet />
+        </LimiteDeErro>
       </main>
+
+      {/* T10.1 — termos, privacidade e o canal de exclusão ficam a um toque
+          de qualquer tela, logado ou não. */}
+      <footer className="rodape-legal">
+        <Link to="/termos">Termos de uso</Link>
+        <Link to="/privacidade">Privacidade</Link>
+        <Link to="/meus-dados">Meus dados e exclusão de conta</Link>
+      </footer>
     </>
   )
 }

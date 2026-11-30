@@ -1,0 +1,120 @@
+name: Monitor de disponibilidade
+
+# T10.3 — Monitor de disponibilidade + alerta de falha.
+#
+# A cada 30 minutos confere, de fora:
+#   1. o site responde (SITE_URL);
+#   2. a API e o banco respondem (RPC public.saude() com a anon key);
+#   3. o app não está despejando erro (erros_app da última hora abaixo do
+#      limite) e a fila de notificações não está parada.
+#
+# Se algo falhar, o job falha — o GitHub manda e-mail para quem acompanha o
+# repositório — e uma issue com a label `incidente` é aberta (ou comentada,
+# se já houver uma aberta). Quando tudo volta ao normal, a issue é fechada
+# sozinha com o horário da recuperação.
+#
+# Configuração (Settings → Secrets and variables → Actions):
+#   Variables: SITE_URL, SUPABASE_URL, LIMITE_ERROS_HORA (opcional, padrão 20)
+#   Secrets:   SUPABASE_ANON_KEY   (a anon key — pública, mas fica como secret
+#                                   para não aparecer em log)
+# Sem as variáveis o monitor só avisa que não está configurado e sai sem falhar.
+#
+# Efeito colateral bem-vindo: a chamada periódica conta como atividade e
+# impede o Supabase Free de pausar o projeto por inatividade.
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+jobs:
+  checar:
+    name: Checar site, API e saúde
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      LIMITE_ERROS_HORA: ${{ vars.LIMITE_ERROS_HORA || '20' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checar
+        id: checar
+        run: |
+          set -uo pipefail
+          if [ -z "$SITE_URL" ] || [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::warning::Monitor não configurado (SITE_URL, SUPABASE_URL ou SUPABASE_ANON_KEY ausente). Ver docs/producao.md."
+            echo "configurado=nao" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "configurado=sim" >> "$GITHUB_OUTPUT"
+
+          problemas=()
+
+          codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL" || echo 000)
+          [ "$codigo" = "200" ] || problemas+=("Site fora do ar: $SITE_URL respondeu HTTP $codigo")
+
+          saude=$(curl -s --max-time 20 -X POST "$SUPABASE_URL/rest/v1/rpc/saude" \
+            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            -H 'Content-Type: application/json' -d '{}' || true)
+          if [ "$(echo "$saude" | jq -r '.ok // empty' 2>/dev/null)" != "true" ]; then
+            problemas+=("API/banco não respondeu à saude(): ${saude:0:200}")
+          else
+            erros=$(echo "$saude" | jq -r '.erros_ultima_hora')
+            presas=$(echo "$saude" | jq -r '.notificacoes_presas')
+            echo "erros_ultima_hora=$erros notificacoes_presas=$presas"
+            [ "$erros" -le "$LIMITE_ERROS_HORA" ] || problemas+=("$erros erros do app na última hora (limite $LIMITE_ERROS_HORA) — ver /admin/erros")
+            [ "$presas" -eq 0 ] || problemas+=("$presas notificações paradas há mais de 30 min — conferir o cron da Edge Function processar-notificacoes")
+          fi
+
+          if [ ${#problemas[@]} -gt 0 ]; then
+            {
+              echo 'relatorio<<FIM'
+              printf -- '- %s\n' "${problemas[@]}"
+              echo 'FIM'
+            } >> "$GITHUB_OUTPUT"
+            printf '::error::%s\n' "${problemas[@]}"
+            echo "status=falha" >> "$GITHUB_OUTPUT"
+          else
+            echo "Tudo no ar."
+            echo "status=ok" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Abrir ou atualizar incidente
+        if: steps.checar.outputs.status == 'falha'
+        env:
+          RELATORIO: ${{ steps.checar.outputs.relatorio }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          gh label create incidente --repo "$repo" --color B60205 \
+            --description 'Aberta pelo monitor de disponibilidade (T10.3)' 2>/dev/null || true
+          corpo=$(printf '**Falha detectada em %s (UTC)**\n\n%s\n\nExecução: %s/%s/actions/runs/%s' \
+            "$(date -u '+%d/%m/%Y %H:%M')" "$RELATORIO" "$GITHUB_SERVER_URL" "$repo" "$GITHUB_RUN_ID")
+          aberta=$(gh issue list --repo "$repo" --label incidente --state open --json number -q '.[0].number')
+          if [ -n "$aberta" ]; then
+            gh issue comment "$aberta" --repo "$repo" --body "$corpo"
+          else
+            gh issue create --repo "$repo" --label incidente \
+              --title "Incidente: falha no monitor de disponibilidade" --body "$corpo"
+          fi
+          exit 1
+
+      - name: Fechar incidente resolvido
+        if: steps.checar.outputs.status == 'ok'
+        run: |
+          set -euo pipefail
+          aberta=$(gh issue list --repo "$GITHUB_REPOSITORY" --label incidente --state open --json number -q '.[0].number')
+          if [ -n "$aberta" ]; then
+            gh issue close "$aberta" --repo "$GITHUB_REPOSITORY" \
+              --comment "Recuperado: todas as checagens passaram em $(date -u '+%d/%m/%Y %H:%M') (UTC)."
+          fi

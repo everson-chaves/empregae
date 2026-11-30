@@ -278,6 +278,42 @@ export type Database = {
           },
         ]
       }
+      erros_app: {
+        Row: {
+          created_at: string
+          detalhe: string | null
+          id: number
+          mensagem: string
+          origem: string
+          rota: string | null
+          user_agent: string | null
+          usuario_id: string | null
+          versao_app: string | null
+        }
+        Insert: {
+          created_at?: string
+          detalhe?: string | null
+          id?: never
+          mensagem: string
+          origem: string
+          rota?: string | null
+          user_agent?: string | null
+          usuario_id?: string | null
+          versao_app?: string | null
+        }
+        Update: {
+          created_at?: string
+          detalhe?: string | null
+          id?: never
+          mensagem?: string
+          origem?: string
+          rota?: string | null
+          user_agent?: string | null
+          usuario_id?: string | null
+          versao_app?: string | null
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           body: string
@@ -442,6 +478,7 @@ export type Database = {
           id: string
           nome: string
           telefone: string | null
+          termos_versao: string | null
           tipo: Database["public"]["Enums"]["tipo_perfil"]
           updated_at: string
         }
@@ -452,6 +489,7 @@ export type Database = {
           id: string
           nome: string
           telefone?: string | null
+          termos_versao?: string | null
           tipo?: Database["public"]["Enums"]["tipo_perfil"]
           updated_at?: string
         }
@@ -462,6 +500,7 @@ export type Database = {
           id?: string
           nome?: string
           telefone?: string | null
+          termos_versao?: string | null
           tipo?: Database["public"]["Enums"]["tipo_perfil"]
           updated_at?: string
         }
@@ -582,6 +621,41 @@ export type Database = {
           usuario_id?: string | null
         }
         Relationships: []
+      }
+      solicitacoes_exclusao: {
+        Row: {
+          atendida_em: string | null
+          created_at: string
+          id: string
+          motivo: string | null
+          profile_id: string | null
+          status: string
+        }
+        Insert: {
+          atendida_em?: string | null
+          created_at?: string
+          id?: string
+          motivo?: string | null
+          profile_id?: string | null
+          status?: string
+        }
+        Update: {
+          atendida_em?: string | null
+          created_at?: string
+          id?: string
+          motivo?: string | null
+          profile_id?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "solicitacoes_exclusao_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       verifications: {
         Row: {
@@ -800,6 +874,23 @@ export type Database = {
           worker_profile_id: string
         }[]
       }
+      admin_erros_recentes: {
+        Args: { p_limite?: number }
+        Returns: {
+          created_at: string
+          detalhe: string
+          id: number
+          mensagem: string
+          origem: string
+          rota: string
+          user_agent: string
+          versao_app: string
+        }[]
+      }
+      admin_executar_exclusao: {
+        Args: { p_solicitacao_id: string }
+        Returns: undefined
+      }
       admin_fila_verificacao: {
         Args: never
         Returns: {
@@ -823,6 +914,18 @@ export type Database = {
           percentual_buscas_com_5_mais: number
           profissionais_na_praca: number
           tempo_mediano_resposta_horas: number
+        }[]
+      }
+      admin_solicitacoes_exclusao: {
+        Args: never
+        Returns: {
+          atendida_em: string
+          created_at: string
+          id: string
+          motivo: string
+          nome: string
+          profile_id: string
+          status: string
         }[]
       }
       buscar_profissionais: {
@@ -904,6 +1007,18 @@ export type Database = {
       meu_telefone: { Args: never; Returns: string }
       participa_da_conversa: { Args: { id_conversa: string }; Returns: boolean }
       pode_avaliar: { Args: { id_booking: string }; Returns: boolean }
+      registrar_erro: {
+        Args: {
+          p_detalhe?: string
+          p_mensagem: string
+          p_origem: string
+          p_rota?: string
+          p_user_agent?: string
+          p_versao_app?: string
+        }
+        Returns: undefined
+      }
+      saude: { Args: never; Returns: Json }
       telefone_do_par: { Args: { id_conversa: string }; Returns: string }
       verificacoes_expirando_em: {
         Args: { dias: number }
