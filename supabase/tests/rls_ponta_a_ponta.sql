@@ -157,6 +157,16 @@ select pg_temp.recusado(
 select pg_temp.esperar((select public.eh_admin()) = false,
   'usuário comum não é admin');
 
+-- Abrir conversa NOVA do jeito que o app faz (INSERT sem RETURNING e
+-- depois SELECT). Com RETURNING a policy de leitura não enxerga a linha
+-- recém-criada e recusa — bug achado no teste em produção (chat.ts).
+insert into public.conversations (client_id, worker_profile_id, briefing)
+values ((select intruso from _ids), '00000000-0000-4000-9000-000000000001', '{}');
+select pg_temp.esperar((select count(*) from public.conversations
+                         where client_id = (select intruso from _ids)
+                           and worker_profile_id = '00000000-0000-4000-9000-000000000001') = 1,
+  'cliente abre conversa nova e a lê de volta');
+
 select pg_temp.como('authenticated', (select outro_profissional from _ids));
 select pg_temp.esperar((select count(*) from public.messages m
                          where m.conversation_id = (select conversa from _ids)) = 0,

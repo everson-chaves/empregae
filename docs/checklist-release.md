@@ -14,7 +14,7 @@ Rodar **antes do merge `develop → main`** que coloca o piloto no ar, e de novo
 | **Varredura de dado fixo** | `npm run release:varredura` | Nenhum UUID, e-mail, telefone, URL local, token, chave ou senha do seed esquecido em `src/` |
 | Migrations do zero + seed 2× | `npm run db:reset` (2×) | Banco sobe do nada, seed é repetível |
 | Nenhuma tabela sem RLS | (step do CI) | Tabela nova não nasce aberta para a anon key |
-| **Auditoria de RLS ponta a ponta** | `docker exec -i supabase_db_empregae psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/rls_ponta_a_ponta.sql` | 37 regras: anon, cliente, profissional, intrusos e admin — telefone, localização, mensagens, contratações, log de erros e o fluxo completo de exclusão de conta |
+| **Auditoria de RLS ponta a ponta** | `docker exec -i supabase_db_empregae psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/rls_ponta_a_ponta.sql` | 38 regras: anon, cliente, profissional, intrusos e admin — telefone, localização, mensagens, contratações, log de erros e o fluxo completo de exclusão de conta |
 | Tipos em dia | `npm run db:types` + `git diff` | `database.types.ts` descreve o banco real |
 
 > ⚠️ **Lição do primeiro deploy (30/11/2026):** o Supabase local dá permissão automática em toda tabela nova; o hospedado **não**. Por isso o CI passava e o perfil público quebrava em produção (*permission denied for table categories*). A migration `20261130150000_grants_explicitos_data_api.sql` corrige e alinha os dois ambientes. Mesmo assim, **todo release precisa de um teste de fumaça no ambiente hospedado** (seção 4) — o CI não substitui isso.
@@ -64,7 +64,9 @@ Em pelo menos **um Android de entrada** (o público do app) e um iPhone, pelo do
 | Data | Quem | Item | Resultado |
 |---|---|---|---|
 | 30/11/2026 | CI (local) | Auditoria de RLS ponta a ponta | 34/34 regras ok |
-| 30/11/2026 | Claude (navegador) | Fumaça em produção | **Falhou**: perfil público sem grant → corrigido na migration 20261130150000; auditoria ampliada para 37 regras |
+| 30/11/2026 | Claude (navegador) | Fumaça em produção | **Falhou**: perfil público sem grant → corrigido na migration 20261130150000 (PR #97) |
+| 30/11/2026 | Claude (navegador) | Onboarding em produção | **Falhou**: `.select()` vazio em tabela com coluna protegida → corrigido em 5 lugares (PR #98) |
+| 30/11/2026 | Claude (navegador) | Iniciar conversa em produção | **Falhou**: INSERT…RETURNING barrado pela policy de leitura → corrigido em `chat.ts`; auditoria com 38 regras |
 | 30/11/2026 | CI (local) | Varredura de dado fixo | 0 achados em `src/` |
 | 30/11/2026 | CI (local) | Migrations do zero + seed + tipos | ok, tipos idênticos aos gerados |
 | | | Carga leve em produção | |

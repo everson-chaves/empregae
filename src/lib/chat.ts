@@ -36,27 +36,33 @@ export async function abrirOuEncontrarConversa(
   workerProfileId: string,
   briefing: Briefing,
 ): Promise<Conversation> {
-  const { data, error } = await supabase
+  // INSERT sem `.select()` de propósito. Com `.select()` o PostgREST faz
+  // INSERT ... RETURNING, e a linha devolvida precisa passar pela policy de
+  // SELECT de conversations — que usa participa_da_conversa(), uma função
+  // que roda numa consulta própria e ainda não enxerga a linha que acabou de
+  // nascer na mesma instrução. Resultado: "new row violates row-level
+  // security policy" mesmo para o dono legítimo (achado no teste em
+  // produção, 30/11/2026). Inserir e depois ler resolve: no SELECT
+  // seguinte a linha já existe e a policy a enxerga.
+  const { error } = await supabase
     .from('conversations')
     .insert({ client_id: clientId, worker_profile_id: workerProfileId, briefing })
-    .select('*')
-    .single()
 
-  if (!error) return data
-
-  if (error.code === '23505') {
-    return desembrulhar<Conversation>(
-      await supabase
-        .from('conversations')
-        .select('*')
-        .eq('client_id', clientId)
-        .eq('worker_profile_id', workerProfileId)
-        .single(),
-    )
+  // 23505 = já existe conversa deste cliente com este profissional: segue
+  // para a leitura e devolve a existente.
+  if (error && error.code !== '23505') {
+    console.error('[supabase]', error)
+    throw new ErroDeAplicacao(traduzirErro(error))
   }
 
-  console.error('[supabase]', error)
-  throw new ErroDeAplicacao(traduzirErro(error))
+  return desembrulhar<Conversation>(
+    await supabase
+      .from('conversations')
+      .select('*')
+      .eq('client_id', clientId)
+      .eq('worker_profile_id', workerProfileId)
+      .single(),
+  )
 }
 
 // ---------------------------------------------------------------------------
