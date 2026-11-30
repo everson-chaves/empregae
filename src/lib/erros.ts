@@ -134,11 +134,15 @@ export function desembrulhar<T>(resposta: Resposta<T>): T {
  * que não tinha permissão nenhuma e cuja aprovação não aconteceu. Foi
  * exatamente o comportamento observado ao testar a T00.4.
  *
- * Use SEMPRE com `.select()` no fim da chamada, senão não há linha para contar:
+ * Use SEMPRE com `.select('id')` no fim da chamada, senão não há linha para
+ * contar. NUNCA `.select()` vazio: ele pede TODAS as colunas, e em profiles,
+ * worker_profiles e verifications há coluna com leitura revogada (telefone,
+ * location, documento_url) — o Postgres recusa a escrita inteira com 42501.
+ * Foi o bug do onboarding no primeiro teste em produção (30/11/2026).
  *
  *   exigirLinha(
  *     await supabase.from('verifications')
- *       .update({ status: 'aprovado' }).eq('id', id).select(),
+ *       .update({ status: 'aprovado' }).eq('id', id).select('id'),
  *     'Você não tem permissão para aprovar esta verificação.',
  *   )
  */

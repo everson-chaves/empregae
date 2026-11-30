@@ -154,7 +154,7 @@ export async function definirCategorias(workerProfileId: string, categoriaIds: s
  *  barra a ativação de um anúncio incompleto — o erro já vem traduzido
  *  (ver POR_CONSTRAINT em lib/erros.ts). */
 export async function definirAtivo(workerProfileId: string, ativo: boolean): Promise<void> {
-  exigirLinha(await supabase.from('worker_profiles').update({ ativo }).eq('id', workerProfileId).select())
+  exigirLinha(await supabase.from('worker_profiles').update({ ativo }).eq('id', workerProfileId).select('id'))
 }
 
 // ---------------------------------------------------------------------------
@@ -218,7 +218,7 @@ export async function enviarFotoDePerfil(profileId: string, arquivo: File): Prom
 
   const { data } = supabase.storage.from('avatars').getPublicUrl(caminho)
 
-  exigirLinha(await supabase.from('profiles').update({ avatar_url: data.publicUrl }).eq('id', profileId).select())
+  exigirLinha(await supabase.from('profiles').update({ avatar_url: data.publicUrl }).eq('id', profileId).select('id'))
 
   return data.publicUrl
 }
