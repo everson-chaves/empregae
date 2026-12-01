@@ -1,18 +1,20 @@
 :root {
   color-scheme: light;
-  --ink: #1d2b25;
-  --muted: #6d766f;
-  --line: #e7dfd2;
-  --paper: #fbf7ef;
+  /* Paleta "verde vivo" (E10, escolhida em 30/11/2026):
+     verde #00A86B · verde-noite #0B2E26 · amarelo-sol #FFB020 · fundo #F4FBF7 */
+  --ink: #0b2e26;
+  --muted: #5e6e67;
+  --line: #dcebe3;
+  --paper: #f4fbf7;
   --panel: #ffffff;
-  --blue: #315c52;
-  --blue-soft: #edf4ef;
-  --green: #1f8f62;
-  --green-dark: #183c34;
-  --mint: #e8f3ec;
-  --yellow: #e8a93a;
-  --terracotta: #b86c4b;
-  --shadow: 0 18px 50px rgba(55, 45, 31, 0.1);
+  --blue: #0b5d44;
+  --blue-soft: #e6f6ee;
+  --green: #00a86b;
+  --green-dark: #0b2e26;
+  --mint: #ddf5ea;
+  --yellow: #ffb020;
+  --terracotta: #e2603d;
+  --shadow: 0 18px 50px rgba(11, 46, 38, 0.08);
 }
 
 * {
@@ -27,8 +29,9 @@ body {
   margin: 0;
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background:
-    radial-gradient(circle at top right, rgba(232, 169, 58, 0.12), transparent 30rem),
-    linear-gradient(180deg, #fbf7ef 0%, #f6efe3 100%);
+    radial-gradient(circle at top right, rgba(0, 168, 107, 0.1), transparent 32rem),
+    radial-gradient(circle at bottom left, rgba(255, 176, 32, 0.08), transparent 28rem),
+    linear-gradient(180deg, #f7fcf9 0%, #eef7f2 100%);
   color: var(--ink);
 }
 
@@ -142,7 +145,7 @@ a {
 }
 
 .hero .eyebrow {
-  color: #ffd27a;
+  color: #ffc95c;
 }
 
 h1,
@@ -251,7 +254,7 @@ h2 {
 }
 
 .location-preview a {
-  color: #ffd27a;
+  color: #ffc95c;
   font-weight: 800;
 }
 
@@ -331,7 +334,7 @@ textarea:focus {
   gap: clamp(24px, 5vw, 56px);
   padding: clamp(32px, 6vw, 72px);
   border-bottom: 1px solid var(--line);
-  background: #fffaf1;
+  background: #f7fcf9;
 }
 
 .project-info p {
@@ -352,7 +355,7 @@ textarea:focus {
   border: 1px solid var(--line);
   border-radius: 14px;
   background: #fff;
-  box-shadow: 0 10px 28px rgba(55, 45, 31, 0.06);
+  box-shadow: 0 10px 28px rgba(11, 46, 38, 0.06);
 }
 
 .info-cards span {
@@ -374,8 +377,8 @@ textarea:focus {
   padding: 18px;
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: rgba(255, 250, 241, 0.82);
-  box-shadow: 0 18px 40px rgba(55, 45, 31, 0.07);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 18px 40px rgba(11, 46, 38, 0.07);
   backdrop-filter: blur(16px);
 }
 
@@ -445,7 +448,7 @@ textarea:focus {
   border: 1px solid var(--line);
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 18px 38px rgba(55, 45, 31, 0.08);
+  box-shadow: 0 18px 38px rgba(11, 46, 38, 0.08);
 }
 
 .worker-card::before {
@@ -517,19 +520,19 @@ textarea:focus {
 .tag {
   padding: 6px 10px;
   border-radius: 999px;
-  background: #edf5ef;
+  background: #ddf5ea;
   color: var(--green-dark);
   font-size: 12px;
   font-weight: 800;
 }
 
 .tag-featured {
-  background: #fff2c2;
-  color: #6d4b00;
+  background: #fff1d6;
+  color: #7a4e00;
 }
 
 .tag-match {
-  background: #e7f4ec;
+  background: #ddf5ea;
   color: var(--green-dark);
 }
 
@@ -558,7 +561,7 @@ textarea:focus {
 
 .card-actions button {
   border: 1px solid var(--line);
-  background: #fffaf1;
+  background: #f7fcf9;
   color: var(--ink);
 }
 
@@ -577,7 +580,7 @@ textarea:focus {
   border: 0;
   background: var(--green) !important;
   color: #fff !important;
-  box-shadow: 0 10px 22px rgba(31, 143, 98, 0.22);
+  box-shadow: 0 10px 22px rgba(0, 168, 107, 0.22);
 }
 
 .card-actions .hire-button:hover {
@@ -710,7 +713,7 @@ textarea:focus {
   margin-top: 16px;
   padding: 12px;
   border-radius: 6px;
-  background: #f5f8f4;
+  background: #f4fbf7;
   color: var(--muted);
 }
 
@@ -741,7 +744,7 @@ textarea:focus {
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fffaf1;
+  background: #f7fcf9;
   color: var(--muted);
 }
 
@@ -798,11 +801,11 @@ textarea:focus {
   display: grid;
   gap: 10px;
   padding: 16px;
-  border: 1px solid rgba(31, 143, 98, 0.22);
+  border: 1px solid rgba(0, 168, 107, 0.22);
   border-radius: 16px;
   background:
-    linear-gradient(135deg, rgba(31, 143, 98, 0.1), rgba(232, 169, 58, 0.1)),
-    #fffaf1;
+    linear-gradient(135deg, rgba(0, 168, 107, 0.1), rgba(232, 169, 58, 0.1)),
+    #f7fcf9;
 }
 
 .ai-summary > span,
@@ -890,7 +893,7 @@ textarea:focus {
   border: 1px solid rgba(240, 180, 41, 0.55);
   border-radius: 6px;
   background: #fff7da;
-  color: #6d4b00;
+  color: #7a4e00;
   font-weight: 800;
 }
 
@@ -904,7 +907,7 @@ textarea:focus {
   min-height: 100vh;
   margin: 0 auto;
   padding: 14px 14px 92px;
-  background: #fbf7ef;
+  background: #f4fbf7;
 }
 
 .app-home-card {
@@ -1042,7 +1045,7 @@ textarea:focus {
   height: 44px;
   place-items: center;
   border-radius: 12px;
-  background: #f7f1e8;
+  background: #f4fbf7;
   color: var(--green-dark);
   font-size: 13px;
   font-weight: 900;
@@ -1220,7 +1223,7 @@ textarea:focus {
 }
 
 .form-aviso {
-  border: 1px solid rgba(31, 143, 98, 0.25);
+  border: 1px solid rgba(0, 168, 107, 0.25);
   background: var(--mint);
   color: var(--green-dark);
 }
@@ -1366,7 +1369,7 @@ textarea:focus {
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #f7f9f5;
+  background: #f4fbf7;
 }
 
 .chat-briefing strong {
@@ -1445,7 +1448,7 @@ textarea:focus {
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #f7f9f5;
+  background: #f4fbf7;
 }
 
 .contratacao-card-topo {
@@ -1757,7 +1760,7 @@ textarea:focus {
   padding: 14px 16px;
   border-radius: 14px;
   border-left: 4px solid var(--yellow);
-  background: #fdf6e6;
+  background: #fff6e3;
   color: var(--ink);
   font-size: 14px;
   line-height: 1.5;
@@ -1827,17 +1830,17 @@ textarea:focus {
   background: var(--green);
   color: #fff;
   font-weight: 800;
-  box-shadow: 0 8px 18px rgba(31, 143, 98, 0.22);
+  box-shadow: 0 8px 18px rgba(0, 168, 107, 0.22);
   transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
 }
 
 :where(button:not([class]), button.full):hover:not(:disabled) {
-  background: #1a7a54;
+  background: #00915c;
 }
 
 :where(button:not([class]), button.full):active:not(:disabled) {
   transform: translateY(1px);
-  box-shadow: 0 4px 10px rgba(31, 143, 98, 0.2);
+  box-shadow: 0 4px 10px rgba(0, 168, 107, 0.2);
 }
 
 button:disabled {
@@ -1873,7 +1876,7 @@ button:disabled {
 
 .conversa-item:hover {
   border-color: var(--green);
-  box-shadow: 0 10px 24px rgba(31, 143, 98, 0.12);
+  box-shadow: 0 10px 24px rgba(0, 168, 107, 0.12);
 }
 
 @media (max-width: 640px) {
@@ -1994,7 +1997,7 @@ button:disabled {
 
 .admin-pagina .contratacao-card {
   background: #fff;
-  box-shadow: 0 6px 18px rgba(55, 45, 31, 0.05);
+  box-shadow: 0 6px 18px rgba(11, 46, 38, 0.05);
 }
 
 .admin-pagina .contratacao-acoes {
@@ -2047,7 +2050,7 @@ button:disabled {
 
 .workers-grid .worker-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 22px 44px rgba(55, 45, 31, 0.12);
+  box-shadow: 0 22px 44px rgba(11, 46, 38, 0.12);
 }
 
 .tag-row {
@@ -2075,7 +2078,7 @@ button:disabled {
   border-radius: 14px;
   font-size: 16px;
   font-weight: 800;
-  box-shadow: 0 10px 22px rgba(31, 143, 98, 0.22);
+  box-shadow: 0 10px 22px rgba(0, 168, 107, 0.22);
 }
 
 .reviews-list {
@@ -2089,4 +2092,89 @@ button:disabled {
   border: 1px solid var(--line);
   border-radius: 14px;
   background: #fff;
+}
+
+/* ===========================================================================
+   E10 — Responsivo (celular e notebook)
+   =========================================================================== */
+
+/* Rodapé sempre no pé da tela, mesmo em página curta (no notebook ficava
+   flutuando no meio). */
+#root {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+#root > main {
+  flex: 1;
+}
+
+/* Títulos de login/onboarding: no notebook "Só mais um passo" ocupava a tela
+   inteira, uma palavra por linha. */
+.auth-page h1 {
+  font-size: clamp(30px, 6vw, 40px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+/* Cartões de uma coluna (perfil, conversas, termos) centralizados no
+   notebook, em vez de grudados à esquerda com meia tela vazia. */
+.app-layout > .profile-detail {
+  justify-self: center;
+  width: 100%;
+}
+
+/* Home: chamada acima da busca. */
+.busca-hero {
+  display: grid;
+  gap: 8px;
+  max-width: 720px;
+}
+
+.busca-hero h1 {
+  margin: 0;
+  font-size: clamp(28px, 5vw, 46px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.busca-hero p:last-child {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(15px, 2vw, 18px);
+  line-height: 1.5;
+}
+
+@media (min-width: 900px) {
+  .busca-pagina {
+    padding-top: 48px;
+  }
+
+  .workers-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Marca: nome em caixa baixa, como no logotipo escolhido (opção A). */
+.brand-nome {
+  color: var(--green-dark);
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.brand-logo {
+  box-shadow: 0 10px 24px rgba(0, 168, 107, 0.28);
+}
+
+/* Destaques que eram verde-escuro passam a usar o verde vivo. */
+.admin-aba-ativa,
+.admin-aba-ativa:hover {
+  background: var(--green);
+}
+
+.eyebrow {
+  color: var(--green);
 }
