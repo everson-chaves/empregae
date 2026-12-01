@@ -36,11 +36,14 @@ export type SolicitacaoExclusao = {
 }
 
 /** Pedido de exclusão em aberto da própria pessoa (RLS só devolve os dela). */
-export async function buscarSolicitacaoPendente(): Promise<SolicitacaoExclusao | null> {
+// A RLS deixa o admin ver os pedidos de todo mundo (pra atender a fila em
+// /admin/exclusoes) — por isso o filtro pelo dono fica explícito aqui.
+export async function buscarSolicitacaoPendente(profileId: string): Promise<SolicitacaoExclusao | null> {
   const linhas = desembrulhar(
     await supabase
       .from('solicitacoes_exclusao')
       .select('id, motivo, status, created_at')
+      .eq('profile_id', profileId)
       .eq('status', 'pendente')
       .limit(1),
   )
@@ -77,7 +80,7 @@ export async function cancelarSolicitacaoExclusao(id: string): Promise<void> {
 }
 
 /** Hook da página "Meus dados": estado do pedido de exclusão da pessoa. */
-export function useSolicitacaoExclusao(versao: number) {
+export function useSolicitacaoExclusao(profileId: string | undefined, versao: number) {
   const [estado, setEstado] = useState<{
     carregando: boolean
     pendente: SolicitacaoExclusao | null
@@ -85,14 +88,15 @@ export function useSolicitacaoExclusao(versao: number) {
   }>({ carregando: true, pendente: null, erro: null })
 
   useEffect(() => {
+    if (!profileId) return
     let ativo = true
-    buscarSolicitacaoPendente()
+    buscarSolicitacaoPendente(profileId)
       .then((pendente) => ativo && setEstado({ carregando: false, pendente, erro: null }))
       .catch((erro: Error) => ativo && setEstado({ carregando: false, pendente: null, erro: erro.message }))
     return () => {
       ativo = false
     }
-  }, [versao])
+  }, [profileId, versao])
 
   return estado
 }

@@ -18,7 +18,7 @@ import {
 export default function MeusDados() {
   const { sessao } = useSessao()
   const [versao, setVersao] = useState(0)
-  const { carregando, pendente, erro } = useSolicitacaoExclusao(versao)
+  const { carregando, pendente, erro } = useSolicitacaoExclusao(sessao?.user.id, versao)
 
   const [motivo, setMotivo] = useState('')
   const [confirmado, setConfirmado] = useState(false)
