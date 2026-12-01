@@ -1,5 +1,6 @@
 import { supabase, type Linha, type Atualizacao } from './supabase'
 import { desembrulhar, exigirLinha, ErroDeAplicacao, traduzirErro } from './erros'
+import { filtroMinhasConversas } from './chat'
 
 // E05 — Registro de contratação (T05.1 a T05.6).
 //
@@ -202,7 +203,10 @@ export async function listarMinhasContratacoes(
   filtro: FiltroStatusContratacao = 'todos',
 ): Promise<BookingComOutroLado[]> {
   const conversas = desembrulhar<Array<{ id: string; client_id: string; worker_profile_id: string }>>(
-    await supabase.from('conversations').select('id, client_id, worker_profile_id'),
+    await supabase
+      .from('conversations')
+      .select('id, client_id, worker_profile_id')
+      .or(await filtroMinhasConversas(meuId)),
   )
   if (conversas.length === 0) return []
 

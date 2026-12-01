@@ -173,14 +173,26 @@ export type ConversaResumo = {
  * cliente OU em que o worker_profile é meu. Depois, pra cada uma, decide
  * se eu sou o cliente ou o profissional, pra saber de quem é "o outro lado".
  */
-export async function listarMinhasConversas(meuId: string): Promise<ConversaResumo[]> {
+/**
+ * Filtro PostgREST (`.or(...)`) das conversas em que eu sou um dos lados:
+ * cliente, ou dono do worker_profile. Obrigatório em toda tela pessoal que
+ * lê `conversations`/`bookings`, porque a RLS dessas tabelas também libera
+ * o admin (moderação) — sem o filtro, o admin veria as conversas e
+ * contratações de todo mundo como se fossem dele.
+ */
+export async function filtroMinhasConversas(meuId: string): Promise<string> {
   const meusWorkerProfiles = desembrulhar<Array<{ id: string }>>(
     await supabase.from('worker_profiles').select('id').eq('profile_id', meuId),
   ).map((w) => w.id)
+  return [`client_id.eq.${meuId}`, ...meusWorkerProfiles.map((id) => `worker_profile_id.eq.${id}`)].join(',')
+}
 
-  const filtroMinhas = [`client_id.eq.${meuId}`, ...meusWorkerProfiles.map((id) => `worker_profile_id.eq.${id}`)].join(',')
+export async function listarMinhasConversas(meuId: string): Promise<ConversaResumo[]> {
   const conversas = desembrulhar<Array<Pick<Conversation, 'id' | 'client_id' | 'worker_profile_id' | 'created_at'>>>(
-    await supabase.from('conversations').select('id, client_id, worker_profile_id, created_at').or(filtroMinhas),
+    await supabase
+      .from('conversations')
+      .select('id, client_id, worker_profile_id, created_at')
+      .or(await filtroMinhasConversas(meuId)),
   )
   if (conversas.length === 0) return []
 
