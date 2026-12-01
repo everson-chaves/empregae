@@ -185,6 +185,11 @@ export default function Busca() {
 
   return (
     <section className="busca-pagina">
+      <header className="busca-hero">
+        <p className="eyebrow">Classificado de serviços do bairro</p>
+        <h1>Encontre quem faz, perto de você.</h1>
+        <p>Diarista, eletricista, pedreiro e muito mais, com distância, preço e avaliações de quem já contratou.</p>
+      </header>
       <form onSubmit={aoSubmeterBusca} className="busca-form">
         <div className="address-field full">
           <label className="full">

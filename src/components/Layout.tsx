@@ -31,7 +31,7 @@ export default function Layout() {
             height={42}
           />
           <span>
-            <strong>Empregaê</strong>
+            <strong className="brand-nome">empregaê</strong>
             <small>o classificado de serviços do bairro</small>
           </span>
         </Link>
