@@ -167,14 +167,20 @@ export type ConversaResumo = {
  * Lista as conversas de quem chama, ordenadas por atividade (última
  * mensagem, ou criação da conversa se ainda não tem mensagem nenhuma).
  *
- * A RLS de `conversations` (participa_da_conversa) já garante que só voltam
- * conversas onde eu sou um dos dois lados — não precisa filtrar isso aqui,
- * só decidir, PRA CADA UMA, se eu sou o cliente ou o profissional, pra saber
- * de quem é "o outro lado".
+ * ATENÇÃO: a RLS de `conversations` é `participa_da_conversa(id) OR
+ * eh_admin()` — o admin enxerga TODAS as conversas (pra moderar). Então o
+ * filtro "só as minhas" precisa estar aqui: conversas em que eu sou o
+ * cliente OU em que o worker_profile é meu. Depois, pra cada uma, decide
+ * se eu sou o cliente ou o profissional, pra saber de quem é "o outro lado".
  */
 export async function listarMinhasConversas(meuId: string): Promise<ConversaResumo[]> {
+  const meusWorkerProfiles = desembrulhar<Array<{ id: string }>>(
+    await supabase.from('worker_profiles').select('id').eq('profile_id', meuId),
+  ).map((w) => w.id)
+
+  const filtroMinhas = [`client_id.eq.${meuId}`, ...meusWorkerProfiles.map((id) => `worker_profile_id.eq.${id}`)].join(',')
   const conversas = desembrulhar<Array<Pick<Conversation, 'id' | 'client_id' | 'worker_profile_id' | 'created_at'>>>(
-    await supabase.from('conversations').select('id, client_id, worker_profile_id, created_at'),
+    await supabase.from('conversations').select('id, client_id, worker_profile_id, created_at').or(filtroMinhas),
   )
   if (conversas.length === 0) return []
 
@@ -261,15 +267,15 @@ export async function buscarConversa(conversationId: string, meuId: string): Pro
   )
   const souCliente = conversation.client_id === meuId
 
-  let outroId: string
-  if (souCliente) {
-    const worker = desembrulhar<{ profile_id: string }>(
-      await supabase.from('worker_profiles').select('profile_id').eq('id', conversation.worker_profile_id).single(),
-    )
-    outroId = worker.profile_id
-  } else {
-    outroId = conversation.client_id
+  const worker = desembrulhar<{ profile_id: string }>(
+    await supabase.from('worker_profiles').select('profile_id').eq('id', conversation.worker_profile_id).single(),
+  )
+  // O admin passa na RLS (moderação), mas a tela de conversa é só pros dois
+  // lados: quem não é cliente nem profissional dela vê "não encontrada".
+  if (!souCliente && worker.profile_id !== meuId) {
+    throw new ErroDeAplicacao('Conversa não encontrada.')
   }
+  const outroId = souCliente ? worker.profile_id : conversation.client_id
 
   const outro = desembrulhar<{ nome: string; avatar_url: string | null }>(
     await supabase.from('profiles').select('nome, avatar_url').eq('id', outroId).single(),
