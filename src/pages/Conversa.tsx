@@ -91,7 +91,8 @@ function CartaoContratacao({ meuId, souCliente, conversationId }: CartaoContrata
     evento.preventDefault()
     setErro(null)
 
-    const valorNumerico = Number(valor.replace(/\D/g, ''))
+    // Em reais, como a pessoa pensa: "90", "90,50" ou "1.200,00".
+    const valorNumerico = reaisParaCentavos(valor)
     if (!valorNumerico) {
       setErro('Informe o valor combinado.')
       return
@@ -174,10 +175,10 @@ function CartaoContratacao({ meuId, souCliente, conversationId }: CartaoContrata
               Valor combinado (R$)
               <input
                 type="text"
-                inputMode="numeric"
+                inputMode="decimal"
                 value={valor}
                 onChange={(evento) => setValor(evento.target.value)}
-                placeholder="Ex.: 15000 = R$ 150,00"
+                placeholder="Ex.: 150,00"
               />
             </label>
             <label>
@@ -433,4 +434,11 @@ export default function Conversa() {
       </article>
     </section>
   )
+}
+
+/** "90" → 9000, "90,5" → 9050, "1.200,00" → 120000. Inválido → 0. */
+function reaisParaCentavos(texto: string): number {
+  const limpo = texto.replace(/[^\d,.]/g, '').replace(/\./g, '').replace(',', '.')
+  const reais = Number(limpo)
+  return Number.isFinite(reais) && reais > 0 ? Math.round(reais * 100) : 0
 }

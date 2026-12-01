@@ -198,6 +198,16 @@ select pg_temp.esperar((select count(*) from public.admin_solicitacoes_exclusao(
   'admin vê o pedido na fila');
 select pg_temp.esperar((select count(*) from public.admin_erros_recentes(10)) >= 1,
   'admin lê o log de erros');
+-- Chamar de verdade cada RPC do painel: em plpgsql o tipo de retorno só é
+-- conferido na execução (bug das métricas, achado em produção).
+select pg_temp.esperar((select profissionais_na_praca from public.admin_metricas_piloto()) >= 20,
+  'admin carrega as métricas do piloto');
+select pg_temp.esperar((select count(*) >= 0 from public.admin_fila_verificacao()),
+  'admin carrega a fila de verificação');
+select pg_temp.esperar((select count(*) >= 0 from public.admin_denuncias_profissionais()),
+  'admin carrega as denúncias de profissionais');
+select pg_temp.esperar((select count(*) >= 0 from public.admin_avaliacoes_denunciadas()),
+  'admin carrega as avaliações denunciadas');
 select public.admin_executar_exclusao(
   (select id from public.admin_solicitacoes_exclusao() where status = 'pendente' limit 1));
 

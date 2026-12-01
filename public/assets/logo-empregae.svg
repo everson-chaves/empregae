@@ -1,7 +1,12 @@
 <svg width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="96" height="96" rx="26" fill="#F7F1E8"/>
-  <path d="M25 23H68V36H39V45H64V57H39V73H25V23Z" fill="#183C34"/>
-  <path d="M61 18C73 18 83 27.6 83 39.5C83 56.5 61 73 61 73C61 73 39 56.5 39 39.5C39 27.6 49 18 61 18Z" fill="#28B978"/>
-  <circle cx="61" cy="39" r="7" fill="#F7F1E8"/>
-  <path d="M22 75C32 66 43 62 55 62C64 62 72 65 80 70L73 82C67 78 61 76 55 76C45 76 38 79 30 86L22 75Z" fill="#E8A93A"/>
+  <title>Empregaê</title>
+  <!-- Fundo: verde-escuro da marca, cantos arredondados de ícone de app -->
+  <rect width="96" height="96" rx="24" fill="#183C34"/>
+  <!-- Pino de localização (o "perto de você") -->
+  <path d="M48 14C34.2 14 23 24.9 23 38.4C23 56.6 48 80 48 80C48 80 73 56.6 73 38.4C73 24.9 61.8 14 48 14Z" fill="#28B978"/>
+  <!-- Casinha dentro do pino (o serviço do bairro) -->
+  <path d="M35 40.5L48 29.5L61 40.5V54C61 55.1 60.1 56 59 56H37C35.9 56 35 55.1 35 54V40.5Z" fill="#F7F1E8"/>
+  <rect x="44" y="45" width="8" height="11" rx="1.5" fill="#183C34"/>
+  <!-- Arco amarelo: o "ê" do nome e o aperto de mão entre vizinhos -->
+  <path d="M30 82C35.5 86.6 41.6 89 48 89C54.4 89 60.5 86.6 66 82" stroke="#E8A93A" stroke-width="6" stroke-linecap="round"/>
 </svg>
